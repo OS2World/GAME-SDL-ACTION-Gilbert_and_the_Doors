@@ -35,7 +35,12 @@ Compile with (GEANY) on linux:
  gcc -Wall -o  "%e" "%f" -no-pie Widjet.c MoteurDeJeu.c -lm -lSDL_mixer  -lSDL
 */
 #include <stdlib.h>
-#include <SDL/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 #include <math.h>
 #include "Widjet.h"
 #include "MoteurDeJeu.h"
@@ -106,7 +111,7 @@ if (Size==DEFAULT) {Size=0;}
 //police de caractere de 7 pixel par 9
 int x,y,t;
 int p[7][9];
-for (t=0;t<70;t++) {SDL_FreeSurface(Structure->FontPic[t]);}
+for (t=0;t<70;t++) {SDL_DestroySurface(Structure->FontPic[t]);}
 /// '00' 
 p[0][0]=1;
 p[1][0]=1;p[2][0]=1;p[3][0]=1;p[4][0]=1;p[5][0]=1;p[6][0]=1;
@@ -1118,7 +1123,7 @@ int uu=0;
 for (uu=0;uu<70;uu++){WidjetZoomSurface(Size,&Structure->FontPic[uu]);}
 int rep=0;
 for (rep=0;rep<70;rep++){
-SDL_SetColorKey(Structure->FontPic[rep], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->FontPic[rep]->format, 255, 0,0 ) );
+SDL12_SetColorKey(Structure->FontPic[rep], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->FontPic[rep], 255, 0,0 ) );
 }
 }
 
@@ -1280,25 +1285,25 @@ while(SDL_PollEvent(&event))
 {
 switch (event.type)
 {
-case SDL_KEYDOWN:
-in->key[event.key.keysym.sym]=1;
+case SDL_EVENT_KEY_DOWN:
+in->key[KEYIDX(event.key.key)]=1;
 break;
-case SDL_KEYUP:
-in->key[event.key.keysym.sym]=0;
+case SDL_EVENT_KEY_UP:
+in->key[KEYIDX(event.key.key)]=0;
 break;
-case SDL_MOUSEMOTION:
+case SDL_EVENT_MOUSE_MOTION:
 in->mousex=event.motion.x;
 in->mousey=event.motion.y;
 in->mousexrel=event.motion.xrel;
 in->mouseyrel=event.motion.yrel;
 break;
-case SDL_MOUSEBUTTONDOWN:
+case SDL_EVENT_MOUSE_BUTTON_DOWN:
 in->mousebuttons[event.button.button]=1;
 break;
-case SDL_MOUSEBUTTONUP:
+case SDL_EVENT_MOUSE_BUTTON_UP:
 in->mousebuttons[event.button.button]=0;
 break;
-case SDL_QUIT:
+case SDL_EVENT_QUIT:
 in->quit = 1;
 break;
 default:
@@ -1342,7 +1347,7 @@ void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
 if (((x<surface->w) && (x>=0)) &&((y<surface->h) && (y>=0))) {
  int Bytes=0;
-Bytes = surface->format->BytesPerPixel;
+Bytes = SDL_BYTESPERPIXEL(surface->format);
 Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * Bytes;
 switch(Bytes) {
 case 1:
@@ -1372,7 +1377,7 @@ Uint32 getpixel(SDL_Surface *surface, int x, int y)
 {
 //overflow detect
 if (((x<surface->w) && (x>=0)) &&((y<surface->h) && (y>=0))) {
-int bpp = surface->format->BytesPerPixel;
+int bpp = SDL_BYTESPERPIXEL(surface->format);
 Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 switch(bpp) {
     case 1:
@@ -1465,7 +1470,7 @@ if ((SDL_GetTicks())-*VariableDeComparaison>=Delayms) {*VariableDeComparaison=SD
 
 void WidjetGetPic(Widjet *Structure){
 	int x,y,t;
-	for (t=0;t<13;t++) {SDL_FreeSurface(Structure->Pic[t]);}
+	for (t=0;t<13;t++) {SDL_DestroySurface(Structure->Pic[t]);}
 	// memoire libre pour bmp widjet
 	Structure->Pic[0]=SDL_CreateRGBSurface(SDL_SWSURFACE,1,1,32,0,0,0,0);
 	Structure->Pic[1]=SDL_CreateRGBSurface(SDL_SWSURFACE,1,1,32,0,0,0,0);
@@ -1685,14 +1690,14 @@ for (x=0;x<10;x++){
 putpixel(Structure->Pic[12], x, y,(p[x][y]));
 }}
 SDL_UnlockSurface(Structure->Pic[12]);
-for (t=0;t<13;t++){SDL_SetColorKey(Structure->Pic[t], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[t]->format, 255, 0,0 ) );
+for (t=0;t<13;t++){SDL12_SetColorKey(Structure->Pic[t], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[t], 255, 0,0 ) );
 }
-SDL_SetColorKey(Structure->Pic[3], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[3]->format, 255, 255,255 ) );
-SDL_SetColorKey(Structure->Pic[5], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[5]->format, 255, 255,255 ) );
-SDL_SetColorKey(Structure->Pic[9], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[9]->format, 255, 0,0 ) );
-SDL_SetColorKey(Structure->Pic[10], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[10]->format, 255, 0,0 ) );
-SDL_SetColorKey(Structure->Pic[11], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[11]->format, 255, 0,0 ) );
-SDL_SetColorKey(Structure->Pic[12], SDL_SRCCOLORKEY, SDL_MapRGB(Structure->Pic[12]->format, 255, 0,0 ) );
+SDL12_SetColorKey(Structure->Pic[3], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[3], 255, 255,255 ) );
+SDL12_SetColorKey(Structure->Pic[5], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[5], 255, 255,255 ) );
+SDL12_SetColorKey(Structure->Pic[9], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[9], 255, 0,0 ) );
+SDL12_SetColorKey(Structure->Pic[10], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[10], 255, 0,0 ) );
+SDL12_SetColorKey(Structure->Pic[11], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[11], 255, 0,0 ) );
+SDL12_SetColorKey(Structure->Pic[12], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Structure->Pic[12], 255, 0,0 ) );
 }
 
 
@@ -1758,17 +1763,17 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-bordurebutton;
 fillrect.h=Height-bordurebutton;	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
 fillrect.h=Height-(bordurebutton*2);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorFond),WidjetGreen(Structure->ColorFond),WidjetBlue(Structure->ColorFond)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorFond),WidjetGreen(Structure->ColorFond),WidjetBlue(Structure->ColorFond)));
 WidjetText(wx+center,wy+centerv,&Text[0],Structure);
 }else{
 if (Structure->Event.mousebuttons[SDL_BUTTON_LEFT]==1){
@@ -1776,17 +1781,17 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton);
 fillrect.h=Height-(bordurebutton);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
 fillrect.h=Height-(bordurebutton*2);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorFond),WidjetGreen(Structure->ColorFond),WidjetBlue(Structure->ColorFond)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorFond),WidjetGreen(Structure->ColorFond),WidjetBlue(Structure->ColorFond)));
 WidjetText(wx+center,wy+centerv,&Text[0],Structure);
 Structure->Event.mousebuttons[SDL_BUTTON_LEFT]=3;
 Structure->ZoneCheckx=wx;
@@ -1798,17 +1803,17 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton);
 fillrect.h=Height-(bordurebutton);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
 fillrect.h=Height-(bordurebutton*2);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorSurvole),WidjetGreen(Structure->ColorSurvole),WidjetBlue(Structure->ColorSurvole)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorSurvole),WidjetGreen(Structure->ColorSurvole),WidjetBlue(Structure->ColorSurvole)));
 WidjetText(wx+center,wy+centerv,&Text[0],Structure);
 return 0;
 }else{
@@ -1816,17 +1821,17 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton);
 fillrect.h=Height-(bordurebutton);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
 fillrect.h=Height-(bordurebutton*2);	
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorClic),WidjetGreen(Structure->ColorClic),WidjetBlue(Structure->ColorClic)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorClic),WidjetGreen(Structure->ColorClic),WidjetBlue(Structure->ColorClic)));
 WidjetText(wx+center,wy+centerv,&Text[0],Structure);
 return 0;
 }}}
@@ -1850,11 +1855,11 @@ for (xx=0;xx<x2;xx++){
 putpixel(temp,xx,yy,getpixel(*Surface,trunc(xs*xx),trunc(ys*yy)));
 }}
 SDL_UnlockSurface(temp);
-SDL_FreeSurface(*Surface);
+SDL_DestroySurface(*Surface);
 *Surface=SDL_CreateRGBSurface(SDL_HWSURFACE,x2,y2,32,0,0,0,0);
 SDL_BlitSurface(temp,0,*Surface,0);
-SDL_SetColorKey( *Surface, SDL_SRCCOLORKEY, SDL_MapRGB( Surface[0]->format, 0, 0,0 ) );
-SDL_FreeSurface(temp);
+SDL12_SetColorKey( *Surface, SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(Surface[0], 0, 0,0 ) );
+SDL_DestroySurface(temp);
 }
 
 
@@ -1920,38 +1925,38 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordureedit;
 fillrect.y=wy+bordureedit;
 fillrect.w=Width-bordureedit;
 fillrect.h=Height-bordureedit;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordureedit;
 fillrect.y=wy+bordureedit;
 fillrect.w=Width-(bordureedit*2);
 fillrect.h=Height-(bordureedit*2);
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorClic),WidjetGreen(Structure->ColorClic),WidjetBlue(Structure->ColorClic)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorClic),WidjetGreen(Structure->ColorClic),WidjetBlue(Structure->ColorClic)));
 if (Width>Height) {
 fillrect.x=wx+bordureedit;
 fillrect.y=wy+bordureedit;
 valreal=((Value-rMin)*((rWidth-(bordureedit*2))/(rMax-rMin)));
 fillrect.w=valreal;
 fillrect.h=Height-(bordureedit*2);
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorProgress),WidjetGreen(Structure->ColorProgress),WidjetBlue(Structure->ColorProgress)));}else{
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorProgress),WidjetGreen(Structure->ColorProgress),WidjetBlue(Structure->ColorProgress)));}else{
 valreal=((Value-rMin)*((rHeight-((bordureedit*2)))/(rMax-rMin)));
 fillrect.x=(wx+bordureedit);
 fillrect.y=(wy-bordureedit)+(Height-trunc(valreal));
 fillrect.w=Width-(bordureedit*2);
 fillrect.h=valreal;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorProgress),WidjetGreen(Structure->ColorProgress),WidjetBlue(Structure->ColorProgress)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorProgress),WidjetGreen(Structure->ColorProgress),WidjetBlue(Structure->ColorProgress)));
 }
 }
 
 void WidjetFree(Widjet *Structure){
 int t=0;
-for (t=0;t<13;t++) {SDL_FreeSurface(Structure->Pic[t]);}
-for (t=0;t<70;t++) {SDL_FreeSurface(Structure->FontPic[t]);}
-SDL_FreeSurface(Structure->render);
+for (t=0;t<13;t++) {SDL_DestroySurface(Structure->Pic[t]);}
+for (t=0;t<70;t++) {SDL_DestroySurface(Structure->FontPic[t]);}
+SDL_DestroySurface(Structure->render);
 }
 
 int WidjetButtonBMP(int wx,int wy,int Width,int Height,char Text[255],SDL_Surface **ImageMap,Widjet *Structure){
@@ -1968,12 +1973,12 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-bordurebutton;
 fillrect.h=Height-bordurebutton;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
@@ -1986,12 +1991,12 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton);
 fillrect.h=Height-(bordurebutton);
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
@@ -2008,12 +2013,12 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton);
 fillrect.h=Height-(bordurebutton);
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
@@ -2034,12 +2039,12 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorOmbre),WidjetGreen(Structure->ColorOmbre),WidjetBlue(Structure->ColorOmbre)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton);
 fillrect.h=Height-(bordurebutton);
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorLumiere),WidjetGreen(Structure->ColorLumiere),WidjetBlue(Structure->ColorLumiere)));
 fillrect.x=wx+bordurebutton;
 fillrect.y=wy+bordurebutton;
 fillrect.w=Width-(bordurebutton*2);
@@ -2072,7 +2077,7 @@ fillrect.x=wx;
 fillrect.y=wy;
 fillrect.w=Width;
 fillrect.h=Height;
-SDL_FillRect(Structure->render,&fillrect,SDL_MapRGB(Structure->render[0].format,WidjetRed(Structure->ColorClic),WidjetGreen(Structure->ColorClic),WidjetBlue(Structure->ColorClic)));
+SDL_FillSurfaceRect(Structure->render,&fillrect,SDL_MapSurfaceRGB(Structure->render,WidjetRed(Structure->ColorClic),WidjetGreen(Structure->ColorClic),WidjetBlue(Structure->ColorClic)));
 WidjetBlitLine(wx,wy,Structure->ColorSurvole,wx+Width,wy,&Structure->render);
 WidjetBlitLine(wx+Width,wy,Structure->ColorSurvole,wx+Width,wy+Height,&Structure->render);
 WidjetBlitLine(wx+Width,wy+Height,Structure->ColorSurvole,wx,wy+Height,&Structure->render);
@@ -2094,7 +2099,7 @@ fillrect.x=0;
 fillrect.y=0;
 fillrect.w=Surface[0]->w;
 fillrect.h=Surface[0]->h;
-SDL_FillRect(Surface[0],&fillrect,SDL_MapRGB(Surface[0]->format,WidjetRed(Color),WidjetGreen(Color),WidjetBlue(Color)));
+SDL_FillSurfaceRect(Surface[0],&fillrect,SDL_MapSurfaceRGB(Surface[0],WidjetRed(Color),WidjetGreen(Color),WidjetBlue(Color)));
 }
 
 

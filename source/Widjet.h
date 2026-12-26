@@ -44,9 +44,12 @@ Compile with (GEANY) on linux:
 
 
 
+/* SDL3 key codes are sparse: fold them into the key[] table */
+#define KEYIDX(k) (((k) & 0x40000000) ? 512 + ((k) & 511) : ((k) & 511))
+
 typedef struct Input{
 //clavier
-char key[SDLK_LAST];
+char key[1024];
 int mousex,mousey;
 int mousexrel,mouseyrel;
 char mousebuttons[8];

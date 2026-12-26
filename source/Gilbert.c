@@ -35,8 +35,13 @@ Compile with (GEANY) on linux:
  gcc -Wall -o  "%e" "%f" -no-pie Widjet.c MoteurDeJeu.c -lm -lSDL_mixer  -lSDL
 */
 #include <stdlib.h>
-#include <SDL/SDL.h>
-#include <SDL/SDL_mixer.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
 #include "Widjet.h"
 #include "MoteurDeJeu.h"
 //#include <windows.h> //For windows only
@@ -46,11 +51,11 @@ enum {INGAME=1,MENU=0};
 int main(int argc,char *argv[]){
 MainBoot();//initialisation des variable public au demarage
 //FreeConsole(); //efface le terminal pour windows
-if ((SDL_Init(SDL_INIT_EVERYTHING)) == -1 ){
+if ((SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK)) == -1 ){
 fprintf(stderr,"Erreur SDL\n");return -1;}
 //Joystick variable
 SDL_Joystick* Joyst=NULL;
-NumberofJoystick=SDL_NumJoysticks();
+{ SDL_JoystickID *ids = SDL_GetJoysticks(&NumberofJoystick); SDL_free(ids); }
 
 
 SDL_WM_SetCaption("Gilbert and the Doors v2.2 (2016-2018)", NULL);
@@ -174,18 +179,18 @@ levelgrid.DoubleJumpCancel=0;
 
 //vérification si joystick viable
 if (NumberofJoystick>=1) {
-Joyst=SDL_JoystickOpen(0);
+{ SDL_JoystickID *ids = SDL_GetJoysticks(NULL); Joyst = ids ? SDL_OpenJoystick(ids[0]) : NULL; SDL_free(ids); }
 if ( Joyst == NULL ){NumberofJoystick=0;fprintf(stderr,"Erreur joystick\n");
 }else{
 if (JoystickUpdateEvents(&Joyst,&widjet.Event,&levelgrid)) {NumberofJoystick=0;}
 }
 }
 //utilisation direct du joystick non par eventstate
-SDL_JoystickEventState(SDL_DISABLE);
+SDL_SetJoystickEventsEnabled(false);
 
 
 //retire le curseur de la souris
-SDL_ShowCursor(SDL_DISABLE);
+SDL_HideCursor();
 
 //splash screen
 SplashScreen(&imagePKG,&widjet);
@@ -195,12 +200,12 @@ WidjetGetFont(12,WidjetRGB(255,255,0),WidjetRGB(0,0,0),&widjet);
 //fade du splashscreen
 FadeInFadeOut(NULL,16,33,imagePKG.spriteBMP[44],&widjet);
 
-SDL_ShowCursor(SDL_ENABLE);
+SDL_ShowCursor();
 uint8_t SaveGameExist=0;
 if (FichierPresent("Save/Save.bmp")) {SaveGameExist=1;}
 uint8_t INGAMEPROGRESS=0;
 //boucle principale MENU
-while((!widjet.Event.key[SDLK_ESCAPE]) && (!widjet.Event.quit)){ //bouble principal
+while((!widjet.Event.key[KEYIDX(SDLK_ESCAPE)]) && (!widjet.Event.quit)){ //bouble principal
 if (OneTime==1) {
 if (Config.MusicConfig==1) {
 if (music!=NULL) {Mix_HaltMusic();Mix_FreeMusic(music);}
@@ -219,7 +224,7 @@ SDL_BlitSurface(imagePKG.spriteBMP[44],0,widjet.render,&rect); //effacement de l
 
 //section boutton menu principal
 
-if (WidjetButtonBMP(20,240,168,50,"New Game",&imagePKG.spriteBMP[12],&widjet)||(widjet.Event.key[SDLK_RETURN])||widjet.Event.JoyButton1) {ButtonClick=1;}
+if (WidjetButtonBMP(20,240,168,50,"New Game",&imagePKG.spriteBMP[12],&widjet)||(widjet.Event.key[KEYIDX(SDLK_RETURN)])||widjet.Event.JoyButton1) {ButtonClick=1;}
 
 rect.x=208;
 rect.y=250;
@@ -258,7 +263,7 @@ if (WidjetZoneToutch(18,378,104,54,&widjet)) {SDL_BlitSurface(imagePKG.spriteBMP
 if (ButtonClick==10) {
 ResetAllControl(&levelgrid,&widjet);
 OneTime=1;
-SDL_ShowCursor(SDL_DISABLE);
+SDL_HideCursor();
 Game=INGAME;
 SDL_Flip(widjet.render);
 FadeInFadeOut(widjet.render,16,33,NULL,&widjet);
@@ -274,7 +279,7 @@ INGAMEPROGRESS=1;
 LIVE=2;ENERGY=4;LEVEL=0; //ref for save game on first level
 ResetAllControl(&levelgrid,&widjet);
 OneTime=1;
-SDL_ShowCursor(SDL_DISABLE);
+SDL_HideCursor();
 Game=INGAME;
 SDL_Flip(widjet.render);
 FadeInFadeOut(widjet.render,16,33,NULL,&widjet);
@@ -312,7 +317,7 @@ ENERGY=EndurenceTrackbar;
 INGAMEPROGRESS=1;	
 ResetAllControl(&levelgrid,&widjet);
 OneTime=1;
-SDL_ShowCursor(SDL_DISABLE);
+SDL_HideCursor();
 Game=INGAME;
 SDL_Flip(widjet.render);
 FadeInFadeOut(widjet.render,16,33,NULL,&widjet);
@@ -341,15 +346,15 @@ widjet.Event.mousebuttons[ SDL_BUTTON_MIDDLE]=0;
 }
 
 	if (Game==INGAME){
-	SDL_ShowCursor(SDL_DISABLE);
+	SDL_HideCursor();
 
 		//boucle INGAME secondaire
 		while(Game==INGAME){ 
 		UpdateEvents(&widjet.Event);
 		JoystickUpdateEvents(&Joyst,&widjet.Event,&levelgrid);
-		if((widjet.Event.key[SDLK_ESCAPE]==1)||(widjet.Event.quit==1)) {
+		if((widjet.Event.key[KEYIDX(SDLK_ESCAPE)]==1)||(widjet.Event.quit==1)) {
 		Game=MENU;
-		widjet.Event.key[SDLK_ESCAPE]=0;
+		widjet.Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 		widjet.Event.quit=0;
 		FadeInFadeOut(widjet.render,32,33,imagePKG.spriteBMP[44],&widjet);
 
@@ -549,7 +554,7 @@ SDL_Flip(widjet.render);
 if (levelgrid.ActualFrame<124) {levelgrid.ActualFrame=levelgrid.ActualFrame+1;}else{levelgrid.ActualFrame=0;}
 
 }}
-}else{SDL_ShowCursor(SDL_ENABLE);}//fin boucle INGAME
+}else{SDL_ShowCursor();}//fin boucle INGAME
 
 
 
@@ -565,7 +570,7 @@ FadeInFadeOut(widjet.render,32,33,NULL,&widjet);
 LevelGridFree(&levelgrid);
 WidjetFree(&widjet);
 ImagePKGFree(&imagePKG);
-SDL_JoystickClose(Joyst);
+SDL_CloseJoystick(Joyst);
 Mix_FreeChunk(vital);
 Mix_FreeChunk(badaboum);
 Mix_FreeChunk(opendoor);

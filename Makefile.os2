@@ -1,0 +1,25 @@
+# Makefile.os2 -- Gilbert and the Doors for ArcaOS/OS2 with SDL3
+SHELL    = sh
+CC       = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+INCS     = -Isource -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include
+CFLAGS   = -O2 -Wall -mstackrealign $(INCS)
+LDFLAGS  = -Zomf -Zhigh-mem -Zmap
+LIBS     = $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a -lm
+
+NAMES = Gilbert MoteurDeJeu Widjet sdl12_compat sdl3_mixer_compat
+OBJS = $(NAMES:%=source/%.obj)
+
+all: gilbert.exe dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
+
+gilbert.exe: $(OBJS) gilbert.def
+	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) gilbert.def
+
+%.obj: %.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) gilbert.exe gilbert.map

@@ -35,8 +35,13 @@ Compile with (GEANY) on linux:
  gcc -Wall -o  "%e" "%f" -no-pie Widjet.c MoteurDeJeu.c -lm -lSDL_mixer  -lSDL
 */
 #include <stdlib.h>
-#include <SDL/SDL.h>
-#include <SDL/SDL_mixer.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
 #include <math.h>
 #include "Widjet.h"
 #include "MoteurDeJeu.h"
@@ -128,7 +133,7 @@ EndurenceTrackbar=OUT2;
 retour=1;
 }
 EXIT1:;
-SDL_FreeSurface(TMP);
+SDL_DestroySurface(TMP);
 return retour;
 }
 
@@ -164,7 +169,7 @@ putpixel(TMP, x, 7, OUT);
 }
 
 SDL_SaveBMP(TMP,"Save/Save.bmp");
-SDL_FreeSurface(TMP);
+SDL_DestroySurface(TMP);
 }
 
 void DEVNOTE(ImagePKG *PKG,Widjet *widjet){
@@ -197,21 +202,21 @@ if ((c!='\n')&&(c!=EOF)) {k++;}else{l++;k=0;}}
 i=0;
 SDL_Rect rect;
 
-while((!widjet->Event.key[SDLK_ESCAPE]) && (!widjet->Event.quit)){
+while((!widjet->Event.key[KEYIDX(SDLK_ESCAPE)]) && (!widjet->Event.quit)){
 UpdateEvents(&widjet->Event);
-if (((widjet->Event.key[SDLK_RETURN]==1))) {widjet->Event.quit=1;}
+if (((widjet->Event.key[KEYIDX(SDLK_RETURN)]==1))) {widjet->Event.quit=1;}
 WidjetColorSurface(WidjetRGB(65,20,20),&widjet->render);
 rect.x=43+hor_note;
 rect.y=8+vert_note;
 rect.w=509;
 rect.h=233;
-SDL_FillRect(widjet->render,&rect,SDL_MapRGB(widjet->render[0].format,0,0,0));
+SDL_FillSurfaceRect(widjet->render,&rect,SDL_MapSurfaceRGB(widjet->render,0,0,0));
 WidjetFlatPanel(40+hor_note,5+vert_note,506,230,widjet);
 rect.x=44+hor_note;
 rect.y=8+vert_note;
 rect.w=500;
 rect.h=224;
-SDL_FillRect(widjet->render,&rect,SDL_MapRGB(widjet->render[0].format,35,10,10));
+SDL_FillSurfaceRect(widjet->render,&rect,SDL_MapSurfaceRGB(widjet->render,35,10,10));
 rect.x=43+hor_note;
 rect.y=8+vert_note;
 rect.w=500;
@@ -233,7 +238,7 @@ SDL_Flip(widjet->render);}
 i=value;
 }
 widjet->Event.quit=0;
-widjet->Event.key[SDLK_ESCAPE]=0;
+widjet->Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 fclose(fichier);
 FadeInFadeOutNoSoundModif(widjet->render,16,33,PKG->spriteBMP[44],widjet);
 }
@@ -245,7 +250,7 @@ rec.x=0;
 rec.y=0;
 rec.w=640;
 rec.h=480;
-SDL_FillRect(widjet->render,&rec,0);
+SDL_FillSurfaceRect(widjet->render,&rec,0);
 rec.x=170;
 rec.y=140;
 WidjetGetFont(2,WidjetRGB(0,255,255),WidjetRGB(255,255,255),widjet);
@@ -280,15 +285,15 @@ FadeInFadeOutNoSoundModif(widjet->render,16,33,NULL,widjet);
 InfoText(PKG,widjet);
 FadeInFadeOutNoSoundModif(NULL,16,33,widjet->render,widjet);
 WidjetGetFont(0,0,16777215,widjet);
-while((!widjet->Event.key[SDLK_ESCAPE]) && (!widjet->Event.quit)){
+while((!widjet->Event.key[KEYIDX(SDLK_ESCAPE)]) && (!widjet->Event.quit)){
 UpdateEvents(&widjet->Event);
-if (((widjet->Event.key[SDLK_RETURN]==1))) {widjet->Event.quit=1;}
+if (((widjet->Event.key[KEYIDX(SDLK_RETURN)]==1))) {widjet->Event.quit=1;}
 if (WidjetButton(4,10,33,16,"BACK",widjet)) {widjet->Event.quit=1;}
 SDL_Flip(widjet->render);
 SDL_Delay(33);
 }
 widjet->Event.quit=0;
-widjet->Event.key[SDLK_ESCAPE]=0;
+widjet->Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 FadeInFadeOutNoSoundModif(widjet->render,16,33,PKG->spriteBMP[44],widjet);
 }
 
@@ -317,21 +322,21 @@ suite[l][k]=c;
 if ((c!='\n')&&(c!=EOF)) {k++;}else{l++;k=0;}}
 i=0;
 SDL_Rect rect;
-while((!widjet->Event.key[SDLK_ESCAPE]) && (!widjet->Event.quit)){
+while((!widjet->Event.key[KEYIDX(SDLK_ESCAPE)]) && (!widjet->Event.quit)){
 UpdateEvents(&widjet->Event);
-if (((widjet->Event.key[SDLK_RETURN]==1))) {widjet->Event.quit=1;}
+if (((widjet->Event.key[KEYIDX(SDLK_RETURN)]==1))) {widjet->Event.quit=1;}
 WidjetColorSurface(13250,&widjet->render);
 rect.x=43;
 rect.y=8;
 rect.w=569;
 rect.h=453;
-SDL_FillRect(widjet->render,&rect,SDL_MapRGB(widjet->render[0].format,0,0,0));
+SDL_FillSurfaceRect(widjet->render,&rect,SDL_MapSurfaceRGB(widjet->render,0,0,0));
 WidjetFlatPanel(40,5,566,450,widjet);
 rect.x=43;
 rect.y=8;
 rect.w=560;
 rect.h=444;
-SDL_FillRect(widjet->render,&rect,SDL_MapRGB(widjet->render[0].format,0,100,125));
+SDL_FillSurfaceRect(widjet->render,&rect,SDL_MapSurfaceRGB(widjet->render,0,100,125));
 WidjetGetFont(0,0,16777215,widjet);
 if (WidjetButton(4,10,33,16,"BACK",widjet)) {widjet->Event.quit=1;}
 WidjetTrackBar(40,464,566,0,t-40,&value,widjet);
@@ -352,7 +357,7 @@ SDL_Flip(widjet->render);}
 i=value;
 }
 widjet->Event.quit=0;
-widjet->Event.key[SDLK_ESCAPE]=0;
+widjet->Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 fclose(fichier);
 FadeInFadeOutNoSoundModif(widjet->render,16,33,PKG->spriteBMP[44],widjet);
 }
@@ -381,7 +386,7 @@ tab[0][3]=335; tab[1][3]=339; tab[2][3]=339; tab[3][3]=339; tab[4][3]=339; tab[5
 tab[0][4]=331; tab[1][4]=334; tab[2][4]=334; tab[3][4]=334; tab[4][4]=334; tab[5][4]=338;
 SDL_Surface *MemRender=SDL_DisplayFormat(widjet->render);
 SDL_Surface *temp=SDL_DisplayFormat(widjet->render);
-if (widjet->render->format->BitsPerPixel==8) {
+if (SDL_BITSPERPIXEL(widjet->render->format)==8) {
 	WidjetColorSurface(0,&widjet->render);
 	}
 for (y=0;y<15;y++){
@@ -423,8 +428,8 @@ SDL_BlitSurface(widjet->render,0,temp,0);
 FadeInFadeOut(NULL,16,33,temp,widjet);
 SDL_Delay(2000);
 FadeInFadeOut(temp,16,33,NULL,widjet);
-SDL_FreeSurface(temp);
-SDL_FreeSurface(MemRender);
+SDL_DestroySurface(temp);
+SDL_DestroySurface(MemRender);
 }
 
 int StandardSpriteEnemiConvertion(TypeReturn DIFERENCE_TYPE_ADD,int SpriteCheck,LevelGrid *levelgrid,ImagePKG *PKG){
@@ -460,10 +465,10 @@ FadeInFadeOutNoSoundModif(NULL,16,33,PKG->spriteBMP[20],widjet);
 float down=0;
 char flip=0;
 //boucle the end
-while((!widjet->Event.key[SDLK_ESCAPE]) && (!widjet->Event.quit)){
+while((!widjet->Event.key[KEYIDX(SDLK_ESCAPE)]) && (!widjet->Event.quit)){
 UpdateEvents(&widjet->Event);
 JoystickUpdateEvents(joyst,&widjet->Event,levelgrid);
-if (((widjet->Event.JoyButton1==1))||((widjet->Event.key[SDLK_RETURN]==1))) {widjet->Event.quit=1;}
+if (((widjet->Event.JoyButton1==1))||((widjet->Event.key[KEYIDX(SDLK_RETURN)]==1))) {widjet->Event.quit=1;}
 if (flip==0) {down=down+.3;}else{down=down-.3;}
 if (down>=32) {flip=1;}
 if (down<=0) {flip=0;}
@@ -483,7 +488,7 @@ SDL_Flip(widjet->render);
 }
 FadeInFadeOut(widjet->render,16,33,NULL,widjet);
 widjet->Event.quit=0;
-widjet->Event.key[SDLK_ESCAPE]=0;
+widjet->Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 WidjetGetFont(12,WidjetRGB(255,255,0),WidjetRGB(0,0,0),widjet);
 ResetAllControl(levelgrid,widjet);
 return 0;
@@ -545,9 +550,9 @@ fichier = fopen("Config.ini" , "w");
 if (DoubleBuff==1) {widjet->radiobutton[0]=144;widjet->radiobutton[1]=306;}else{widjet->radiobutton[0]=174;widjet->radiobutton[1]=306;}
 while(cont==1){
 UpdateEvents(&widjet->Event);
-if((widjet->Event.key[SDLK_ESCAPE]==1)||(widjet->Event.quit==1)) {
+if((widjet->Event.key[KEYIDX(SDLK_ESCAPE)]==1)||(widjet->Event.quit==1)) {
 cont=0;
-widjet->Event.key[SDLK_ESCAPE]=0;
+widjet->Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 widjet->Event.quit=0;
 }
 rectq.x=0;
@@ -584,9 +589,9 @@ UpdateEvents(&widjet->Event);
 SDL_BlitSurface(PKG->spriteBMP[252],0,widjet->render,&rectq);
 if (WidjetButton(8,10,33,16,"BACK",widjet)) {widjet->Event.quit=1;}
 SDL_Flip(widjet->render);
-if((widjet->Event.key[SDLK_ESCAPE]==1)||(widjet->Event.quit==1)) {
+if((widjet->Event.key[KEYIDX(SDLK_ESCAPE)]==1)||(widjet->Event.quit==1)) {
 cont=2;
-widjet->Event.key[SDLK_ESCAPE]=0;
+widjet->Event.key[KEYIDX(SDLK_ESCAPE)]=0;
 widjet->Event.quit=0;
 }}
 FadeInFadeOutNoSoundModif(widjet->render,16,15,PKG->spriteBMP[44],widjet);
@@ -638,8 +643,8 @@ fclose(fichier);
 }
 
 int JoystickUpdateEvents(SDL_Joystick** joyst,Input* in,LevelGrid *levelgrid){
-if (NumberofJoystick!=0) {SDL_JoystickUpdate();
-if ((in->JoyButton0==2)&&(!SDL_JoystickGetButton(*joyst,2))){ in->JoyButton0=0;}
+if (NumberofJoystick!=0) {SDL_UpdateJoysticks();
+if ((in->JoyButton0==2)&&(!SDL_GetJoystickButton(*joyst,2))){ in->JoyButton0=0;}
 }else{
 if ((in->JoyButton0==2)){ in->JoyButton0=0;}
 }
@@ -652,40 +657,40 @@ in->JoyHatU=0;
 in->JoyHatD=0;
 if (NumberofJoystick!=0) {
 //joystick
-	if ((SDL_JoystickGetButton(*joyst,0))&&(in->JoyButton3!=2)) {in->JoyButton3=1;}
-	if ((SDL_JoystickGetButton(*joyst,2))&&levelgrid->DoubleJumpCancel==0) {in->JoyButton1=1;}
-	if (SDL_JoystickGetButton(*joyst,1)) {in->JoyButton0=1;}
-	if (SDL_JoystickGetButton(*joyst,3)) {in->JoyButton2=1;}
+	if ((SDL_GetJoystickButton(*joyst,0))&&(in->JoyButton3!=2)) {in->JoyButton3=1;}
+	if ((SDL_GetJoystickButton(*joyst,2))&&levelgrid->DoubleJumpCancel==0) {in->JoyButton1=1;}
+	if (SDL_GetJoystickButton(*joyst,1)) {in->JoyButton0=1;}
+	if (SDL_GetJoystickButton(*joyst,3)) {in->JoyButton2=1;}
 
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_RIGHT) {in->JoyHatR=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_LEFT) {in->JoyHatL=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_UP) {in->JoyHatU=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_DOWN) {in->JoyHatD=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_RIGHT) {in->JoyHatR=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_LEFT) {in->JoyHatL=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_UP) {in->JoyHatU=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_DOWN) {in->JoyHatD=1;}
 
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_RIGHTUP) {in->JoyHatR=1;in->JoyHatU=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_LEFTUP) {in->JoyHatL=1;in->JoyHatU=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_LEFTDOWN) {in->JoyHatD=1;in->JoyHatL=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_RIGHTDOWN) {in->JoyHatD=1;in->JoyHatR=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_RIGHTUP) {in->JoyHatR=1;in->JoyHatU=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_LEFTUP) {in->JoyHatL=1;in->JoyHatU=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_LEFTDOWN) {in->JoyHatD=1;in->JoyHatL=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_RIGHTDOWN) {in->JoyHatD=1;in->JoyHatR=1;}
 
-if (SDL_JoystickGetAxis(*joyst,0)>10000) {in->JoyHatR=1;}
-if (SDL_JoystickGetAxis(*joyst,0)<-10000) {in->JoyHatL=1;}
-if (SDL_JoystickGetAxis(*joyst,1)>10000) {in->JoyHatD=1;}
-if (SDL_JoystickGetAxis(*joyst,1)<-10000) {in->JoyHatU=1;}
+if (SDL_GetJoystickAxis(*joyst,0)>10000) {in->JoyHatR=1;}
+if (SDL_GetJoystickAxis(*joyst,0)<-10000) {in->JoyHatL=1;}
+if (SDL_GetJoystickAxis(*joyst,1)>10000) {in->JoyHatD=1;}
+if (SDL_GetJoystickAxis(*joyst,1)<-10000) {in->JoyHatU=1;}
 //-32768 à 32768
 }
 
 //Clavier
-if ((in->key[SDLK_LSHIFT])&&(in->JoyButton0!=2)) {in->JoyButton0=1;}
-if ((in->key[SDLK_LCTRL])&&levelgrid->DoubleJumpCancel==0) {in->JoyButton1=1;}
-if (in->key[SDLK_RETURN]) {in->JoyButton2=1;}
+if ((in->key[KEYIDX(SDLK_LSHIFT)])&&(in->JoyButton0!=2)) {in->JoyButton0=1;}
+if ((in->key[KEYIDX(SDLK_LCTRL)])&&levelgrid->DoubleJumpCancel==0) {in->JoyButton1=1;}
+if (in->key[KEYIDX(SDLK_RETURN)]) {in->JoyButton2=1;}
 
-if (in->key[SDLK_LEFT]) {in->JoyHatL=1;}
-if (in->key[SDLK_RIGHT]) {in->JoyHatR=1;}
+if (in->key[KEYIDX(SDLK_LEFT)]) {in->JoyHatL=1;}
+if (in->key[KEYIDX(SDLK_RIGHT)]) {in->JoyHatR=1;}
 
 if (levelgrid->VitalInjuryTimer>=0) {
-if (((SDL_JoystickGetButton(*joyst,2))==0)&&(in->key[SDLK_LCTRL]==0)&&((levelgrid->speedaxey>-1)&&(levelgrid->speedaxey<1))) {levelgrid->DoubleJumpCancel=0;}
+if (((SDL_GetJoystickButton(*joyst,2))==0)&&(in->key[KEYIDX(SDLK_LCTRL)]==0)&&((levelgrid->speedaxey>-1)&&(levelgrid->speedaxey<1))) {levelgrid->DoubleJumpCancel=0;}
 	}else{
-if (((SDL_JoystickGetButton(*joyst,2))==0)&&(in->key[SDLK_LCTRL]==0)) {levelgrid->DoubleJumpCancel=0;}
+if (((SDL_GetJoystickButton(*joyst,2))==0)&&(in->key[KEYIDX(SDLK_LCTRL)]==0)) {levelgrid->DoubleJumpCancel=0;}
 	}
 if (levelgrid->speedaxey>3) {levelgrid->DoubleJumpCancel=1;in->JoyButton1=0;}
 
@@ -1252,7 +1257,7 @@ for (x=0;x<tspriteBMP[t]->w;x++){
 if (getpixel(tspriteBMP[t],x,y)==WidjetRGB(255,0,0)) {
 RED=1;
 }}}
-if (RED) {SDL_SetColorKey(tspriteBMP[t], SDL_SRCCOLORKEY, SDL_MapRGB(tspriteBMP[t]->format,255,0,0 ));
+if (RED) {SDL12_SetColorKey(tspriteBMP[t], SDL_SRCCOLORKEY, SDL_MapSurfaceRGB(tspriteBMP[t],255,0,0 ));
 RED=0;}
 }
 
@@ -1269,7 +1274,7 @@ PKG->leveluse=0;
 
 for (t=0;t<SpriteTotal;t++){
 PKG->spriteBMP[t]=SDL_DisplayFormat(tspriteBMP[t]);
-SDL_FreeSurface (tspriteBMP[t]);
+SDL_DestroySurface (tspriteBMP[t]);
 }
 if (cfg->BIT==8) {}else{
 for (t=205;t<=212;t++){
@@ -1293,11 +1298,11 @@ void ImagePKGFree(ImagePKG *PKG){
 //sprite BMP free
 int t;
 for (t=0;t<SpriteTotal;t++){
-SDL_FreeSurface(PKG->spriteBMP[t]);
+SDL_DestroySurface(PKG->spriteBMP[t]);
 }
 free(PKG->spriteBMP);
 for (t=0;t<LevelTotal;t++){
-SDL_FreeSurface(PKG->level[t]);
+SDL_DestroySurface(PKG->level[t]);
 }
 free(PKG->level);
 }
@@ -2081,7 +2086,7 @@ return result;
 
 void FadeInFadeOutNoSoundModif(SDL_Surface *INSurface,int FadeStep,int FrameRate,SDL_Surface *OUTSurface,Widjet *widjet){
 //var frame rate
-int bite=widjet->render->format->BitsPerPixel;
+int bite=SDL_BITSPERPIXEL(widjet->render->format);
 int FADESTEP=FadeStep;
 #define FADESTEPCOMP (256/FADESTEP)
 uint32_t delay1=0,delay2=0,delay3=0;
@@ -2107,11 +2112,11 @@ SDL_Surface *output[FADESTEP];//256
 
 in=SDL_CreateRGBSurface(SDL_HWSURFACE,640,480,bite,0,0,0,0);
 if (INSurface==NULL) {
-SDL_FillRect(in,&rec,0);
+SDL_FillSurfaceRect(in,&rec,0);
 }
 out=SDL_CreateRGBSurface(SDL_HWSURFACE,640,480,bite,0,0,0,0);
 if (OUTSurface==NULL) {
-SDL_FillRect(out,&rec,0);
+SDL_FillSurfaceRect(out,&rec,0);
 }
 while(t<FADESTEP){
 output[t]=SDL_CreateRGBSurface(SDL_HWSURFACE,640,480,bite,0,0,0,0);
@@ -2128,7 +2133,7 @@ t=0;
 while(t<FADESTEP){
 SDL_SetAlpha(in,SDL_SRCALPHA,256-(t*FADESTEPCOMP));
 SDL_SetAlpha(out,SDL_SRCALPHA,(t*FADESTEPCOMP));
-SDL_FillRect(widjet->render,&rec,0);
+SDL_FillSurfaceRect(widjet->render,&rec,0);
 SDL_BlitSurface(out,0,output[t],0);
 SDL_BlitSurface(in,0,output[t],0);
 t++;
@@ -2143,18 +2148,18 @@ if ((delay3<spin2)) {SDL_Delay(spin2-delay3);}
 delay1=SDL_GetTicks();
 t++;
 }
-SDL_FreeSurface(in);
-SDL_FreeSurface(out);
+SDL_DestroySurface(in);
+SDL_DestroySurface(out);
 t=0;
 while(t<FADESTEP){
-SDL_FreeSurface(output[t]);
+SDL_DestroySurface(output[t]);
 t++;
 }}
 }
 
 void FadeInFadeOut(SDL_Surface *INSurface,int FadeStep,int FrameRate,SDL_Surface *OUTSurface,Widjet *widjet){
 //var frame rate
-int bite=widjet->render->format->BitsPerPixel;
+int bite=SDL_BITSPERPIXEL(widjet->render->format);
 int FADESTEP=FadeStep;
 #define FADESTEPCOMP (256/FADESTEP)
 #define SOUNDFADEUNITY (round((MUSICVOLUME)/FadeStep))
@@ -2182,11 +2187,11 @@ SDL_Surface *out;
 SDL_Surface *output[FADESTEP];//256
 in=SDL_CreateRGBSurface(SDL_HWSURFACE,640,480,bite,0,0,0,0);
 if (INSurface==NULL) {
-SDL_FillRect(in,&rec,0);
+SDL_FillSurfaceRect(in,&rec,0);
 }
 out=SDL_CreateRGBSurface(SDL_HWSURFACE,640,480,bite,0,0,0,0);
 if (OUTSurface==NULL) {
-SDL_FillRect(out,&rec,0);
+SDL_FillSurfaceRect(out,&rec,0);
 }
 while(t<FADESTEP){
 output[t]=SDL_CreateRGBSurface(SDL_HWSURFACE,640,480,bite,0,0,0,0);
@@ -2202,7 +2207,7 @@ t=0;
 while(t<FADESTEP){
 SDL_SetAlpha(in,SDL_SRCALPHA,256-(t*FADESTEPCOMP));
 SDL_SetAlpha(out,SDL_SRCALPHA,(t*FADESTEPCOMP));
-SDL_FillRect(widjet->render,&rec,0);
+SDL_FillSurfaceRect(widjet->render,&rec,0);
 SDL_BlitSurface(out,0,output[t],0);
 SDL_BlitSurface(in,0,output[t],0);
 t++;
@@ -2219,11 +2224,11 @@ if ((delay3<spin2)) {SDL_Delay(spin2-delay3);}
 delay1=SDL_GetTicks();
 t++;
 }
-SDL_FreeSurface(in);
-SDL_FreeSurface(out);
+SDL_DestroySurface(in);
+SDL_DestroySurface(out);
 t=0;
 while(t<FADESTEP){
-SDL_FreeSurface(output[t]);
+SDL_DestroySurface(output[t]);
 t++;}
 }
 Mix_HaltMusic();Mix_RewindMusic();Mix_PauseMusic();
@@ -2254,7 +2259,7 @@ rec.x=0;
 rec.y=0;
 rec.w=640;
 rec.h=480;
-SDL_FillRect(widjet->render,&rec,WidjetRGB(0,0,0));
+SDL_FillSurfaceRect(widjet->render,&rec,WidjetRGB(0,0,0));
 #define cox 60
 #define coy 0
 #define ALx 0
