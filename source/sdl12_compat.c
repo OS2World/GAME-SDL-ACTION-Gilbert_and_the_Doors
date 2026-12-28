@@ -26,8 +26,36 @@ static void find_view(int win_w, int win_h)
     view.y = (win_h - view.h) / 2;
 }
 
+/* Alt+Enter toggles full screen in every game; the game never sees the key.
+ * The event watch notices it even in loops that only read the key state, and the
+ * switch happens at the next frame or event call. */
+static int alt_enter_pending;
+
+static int alt_enter(const SDL_Event *e)
+{
+    return e->type == SDL_EVENT_KEY_DOWN && (e->key.mod & SDL_KMOD_ALT) &&
+           (e->key.key == SDLK_RETURN || e->key.key == SDLK_KP_ENTER);
+}
+
+static bool SDLCALL alt_enter_watch(void *unused, SDL_Event *e)
+{
+    (void)unused;
+    if (alt_enter(e) && !e->key.repeat)
+        alt_enter_pending = 1;
+    return true;
+}
+
+static void alt_enter_apply(void)
+{
+    if (alt_enter_pending) {
+        alt_enter_pending = 0;
+        SDL_WM_ToggleFullScreen(NULL);
+    }
+}
+
 static void present(void)
 {
+    alt_enter_apply();
     SDL_Surface *ws;
 
     if (!window || !screen)
@@ -87,6 +115,7 @@ SDL_Surface *SDL_SetVideoMode(int width, int height, int bpp, Uint32 flags)
         if (!window)
             return NULL;
         SDL_StartTextInput(window);
+        SDL_AddEventWatch(alt_enter_watch, NULL);
     } else {
         SDL_SetWindowFullscreen(window, full);
         if (!full)
@@ -263,6 +292,10 @@ int SDL12_PollEvent(SDL_Event *e)
     for (;;) {
         if (!SDL_PollEvent(e))
             return 0;
+        if (alt_enter(e)) {
+            alt_enter_apply();
+            continue;
+        }
         if (e->type == SDL_EVENT_TEXT_INPUT)   /* 1.2 had no such event */
             continue;
         translate(e);
@@ -279,6 +312,10 @@ int SDL12_WaitEvent(SDL_Event *e)
     for (;;) {
         if (!SDL_WaitEvent(e))
             return 0;
+        if (alt_enter(e)) {
+            alt_enter_apply();
+            continue;
+        }
         if (e->type == SDL_EVENT_TEXT_INPUT)
             continue;
         translate(e);

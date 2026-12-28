@@ -1,5 +1,9 @@
 # GAME-SDL-ACTION-Gilbert_and_the_Doors
 
+## 2.2.3r3 (SDL3)
+
+* **Alt+Enter** switches between full screen and window.
+
 ## 2.2.3r2 (SDL3)
 
 * This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the
