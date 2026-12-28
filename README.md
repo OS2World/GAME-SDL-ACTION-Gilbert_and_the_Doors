@@ -1,5 +1,10 @@
 # GAME-SDL-ACTION-Gilbert_and_the_Doors
 
+## 2.2.3r4 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 2.2.3r3 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.

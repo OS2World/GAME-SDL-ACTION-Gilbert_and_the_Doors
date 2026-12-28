@@ -29,6 +29,31 @@ static void find_view(int win_w, int win_h)
 /* Alt+Enter toggles full screen in every game; the game never sees the key.
  * The event watch notices it even in loops that only read the key state, and the
  * switch happens at the next frame or event call. */
+#include <unistd.h>
+
+/* Ctrl+X quits every game.  The game is asked to close first, so it can save;
+ * if it is still running after three seconds the process is ended. */
+static Uint32 SDLCALL quit_key_force(void *unused, SDL_TimerID id, Uint32 interval)
+{
+    (void)unused; (void)id; (void)interval;
+    _exit(0);
+    return 0;
+}
+
+static bool SDLCALL quit_key_watch(void *unused, SDL_Event *e)
+{
+    (void)unused;
+    if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.key == SDLK_X &&
+        (e->key.mod & SDL_KMOD_CTRL) && !(e->key.mod & SDL_KMOD_ALT)) {
+        SDL_Event quit;
+        SDL_zero(quit);
+        quit.type = SDL_EVENT_QUIT;
+        SDL_PushEvent(&quit);
+        SDL_AddTimer(3000, quit_key_force, NULL);
+    }
+    return true;
+}
+
 static int alt_enter_pending;
 
 static int alt_enter(const SDL_Event *e)
@@ -115,6 +140,7 @@ SDL_Surface *SDL_SetVideoMode(int width, int height, int bpp, Uint32 flags)
         if (!window)
             return NULL;
         SDL_StartTextInput(window);
+        SDL_AddEventWatch(quit_key_watch, NULL);
         SDL_AddEventWatch(alt_enter_watch, NULL);
     } else {
         SDL_SetWindowFullscreen(window, full);
