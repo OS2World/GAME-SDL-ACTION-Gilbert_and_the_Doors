@@ -45,6 +45,7 @@ Compile with (GEANY) on linux:
 #include <math.h>
 #include "Widjet.h"
 #include "MoteurDeJeu.h"
+#include "os2paths.h"
 
 void DEVNOTE(ImagePKG *PKG,Widjet *widjet);
 void InfoTextGPL(ImagePKG *PKG,Widjet *widjet);
@@ -546,7 +547,7 @@ int check3=Config->FRONT;
 int check4=Config->MusicConfig;
 int check5=Config->FXConfig;
 FILE * fichier=NULL;
-fichier = fopen("Config.ini" , "w");
+fichier = fopen(os2_config_file("gilbert", "Config.ini", "Config.ini"), "w");
 if (DoubleBuff==1) {widjet->radiobutton[0]=144;widjet->radiobutton[1]=306;}else{widjet->radiobutton[0]=174;widjet->radiobutton[1]=306;}
 while(cont==1){
 UpdateEvents(&widjet->Event);
@@ -1075,9 +1076,9 @@ int LoadConfig(config *cfg){
 int t=0;
 char suite[255]="";
 char c[2]="";
-if (FichierPresent("Config.ini")) {
+if (FichierPresent(os2_config_file("gilbert", "Config.ini", "Config.ini"))) {
 FILE *fichier;
-fichier = fopen("Config.ini" , "r");
+fichier = fopen(os2_config_file("gilbert", "Config.ini", "Config.ini"), "r");
 //nombre d'élément de configuration
 for(t=0;t<11;t++){
 while(c[0]!=EOF) {
